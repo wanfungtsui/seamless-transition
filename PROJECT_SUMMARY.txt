@@ -1,0 +1,81 @@
+VIDEO SEAMLESS TRANSITION SYSTEM
+================================
+
+Project Overview:
+An intelligent video transition system that automatically finds the best seam points 
+between two video episodes for seamless binge-watching experience.
+
+Main Features:
+- Hybrid approach: Subtitle matching + frame matching
+- Intelligent fallback when subtitles unavailable
+- Zero cost (local processing)
+- Fast (<30 seconds)
+- Multiple transition types (SEAMLESS/CROSSFADE)
+
+File Structure:
+===============
+
+ROOT FILES:
+-----------
+README.md                          - Main project readme
+DOCUMENTATION.md                   - Documentation index
+generate_transition_hybrid.py      - Main generator (hybrid approach) ⭐
+generate_transition.py             - Backup generator (frame-only)
+frame_extractor.py                 - Frame extraction utility
+frame_matcher.py                   - Frame matching utility
+player.html                        - Video player UI
+player.js                          - Player logic
+transition_config.json             - Generated configuration
+requirements.txt                   - Python dependencies
+
+FOLDERS:
+--------
+video/                             - Video and subtitle files
+  ├── video1.MP4                   - Episode 1
+  ├── video2.MP4                   - Episode 2
+
+frames/                            - Extracted frames (auto-generated)
+
+future_optimization/               - Future enhancement code
+  ├── OPTIMIZATION_GUIDE.md        - Advanced optimization guide
+  └── hybrid_optimization.py       - Subtitle + AI vision matching
+
+Quick Commands:
+===============
+# Generate transition
+python3 generate_transition_hybrid.py
+
+# Start server
+python3 -m http.server 8080
+
+# Access player
+http://localhost:8080/player.html
+
+Code Language:
+==============
+All code comments and docstrings are in ENGLISH ONLY.
+
+Current Status:
+===============
+✅ Hybrid approach implemented
+✅ Subtitle parsing and matching
+✅ Frame extraction and matching  
+✅ Multi-transition support
+✅ All code comments in English
+✅ Optimized (1s crossfade, 1s early end)
+✅ Clean file structure
+
+Configuration:
+==============
+Video 1: Ends 1 second before credit (230.5s)
+Video 2: Starts from intro end + match point (33.75s)
+Crossfade: 1 second duration
+Similarity: 62.1%
+Method: frame_only (no subtitles)
+
+Notes:
+======
+- Main script: generate_transition_hybrid.py
+- Advanced features: future_optimization/
+- All code: English comments only
+- Clean structure: No archive folder

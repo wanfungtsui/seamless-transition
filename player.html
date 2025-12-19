@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seamless Episode Transition Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+            background: linear-gradient(135deg, #ffffff 0%, #eaeaea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .player-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto 20px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        }
+        
+        video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.3s ease;
+        }
+        
+        #video2 {
+            opacity: 0;
+        }
+        
+        .episode-tag {
+            position: absolute;
+            top: 20px;
+            right: -200px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 12px 24px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .episode-tag.show {
+            right: 20px;
+        }
+        
+        .transition-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(102, 126, 234, 0.9);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .transition-indicator.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .controls {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .control-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #525252 0%, #525252 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 0.95em;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .time-display {
+            flex: 1;
+            background: #2a2a2a;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 100%);
+            transition: width 0.1s linear;
+        }
+        
+        .info-panel {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .status-seamless {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-crossfade {
+            background: #6b6b6b;
+            color: white;
+        }
+        
+        .log {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .log-title {
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #888;
+        }
+        
+        .log-entry {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: #2a2a2a;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-family: 'Courier New', monospace;
+            border-left: 3px solid #000000;
+        }
+        
+        .log-entry.warning {
+            border-left-color: #000000;
+        }
+        
+        .log-entry.error {
+            border-left-color: #000000;
+        }
+        
+        .log-time {
+            color: #e0e0e0;
+            margin-right: 10px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .buffering {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Seamless Episode Transition</h1>
+        <p class="subtitle">AI-Powered Video Transition Demo</p>
+        
+        <div class="player-container">
+            <div class="video-wrapper">
+                <video id="video1" controls>
+                    <source src="video/video1.MP4" type="video/mp4">
+                </video>
+                <video id="video2">
+                    <source src="video/video2.MP4" type="video/mp4">
+                </video>
+                
+                <!-- Episode indicator tag (top right) -->
+                <div id="episodeTag" class="episode-tag">
+                    Episode 2
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-row">
+                <button id="playBtn">▶️ Play</button>
+                <button id="pauseBtn">⏸️ Pause</button>
+                <button id="testTransitionBtn">🎯 Jump to Transition (3:40)</button>
+                <div class="time-display">
+                    <span id="currentTime">00:00</span> / 
+                    <span id="duration">00:00</span>
+                </div>
+            </div>
+            <div class="control-row">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-row">
+                <span class="info-label">Transition Type</span>
+                <span class="info-value">
+                    <span id="transitionType" class="status-badge status-seamless">SEAMLESS</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Video 1 Transition Point</span>
+                <span class="info-value" id="v1TransitionTime">35.0s</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Video 2 Start Point</span>
+                <span class="info-value" id="v2StartTime">2.0s</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Similarity Score</span>
+                <span class="info-value" id="similarityScore">0.000</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Current Episode</span>
+                <span class="info-value" id="currentEpisode">Episode 1</span>
+            </div>
+        </div>
+        
+        <div class="log">
+            <div class="log-title">📋 Event Log</div>
+            <div id="logContainer"></div>
+        </div>
+    </div>
+    
+    <script src="player.js?v=14"></script>
+</body>
+</html>
+
